@@ -103,8 +103,10 @@ def despine(ax, sides=("top", "right")) -> None:
 
 def save(fig, name: str, directory) -> None:
     directory.mkdir(parents=True, exist_ok=True)
-    for suffix in ("pdf", "png"):
-        fig.savefig(directory / f"{name}.{suffix}")
+    # The raster copy is written at 800 dpi so that it keeps at least 600 dpi
+    # after the tight crop when it is placed at the full print width.
+    fig.savefig(directory / f"{name}.pdf")
+    fig.savefig(directory / f"{name}.png", dpi=800)
     plt.close(fig)
 
 
