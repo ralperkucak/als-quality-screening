@@ -81,23 +81,26 @@ def figure_coverage(units):
                               for c in COVERAGE])
             key = "class-averaged" if name == "class averaged" else "point-weighted"
             ax.plot(COVERAGE, curve, color=FAMILY_COLOUR[key], lw=1.4,
-                    label=name)
-            ax.text(0.97, 0.20 if alpha == 0.0 else 0.08,
+                    label=key)
+            # NAURC above the perfect-ordering line, clear of every curve.
+            ax.text(0.60 if alpha == 0.0 else 0.97, 1.13,
                     f"{mt.normalised_aurc(deficit[f], s):.2f}",
-                    transform=ax.transAxes, fontsize=6.4,
-                    color=FAMILY_COLOUR[key], ha="right")
+                    transform=ax.get_yaxis_transform(), fontsize=6.4,
+                    color=FAMILY_COLOUR[key], ha="right", va="center")
         ax.axhline(0.0, color=FAMILY_COLOUR["random"], lw=0.8, ls=(0, (1, 2)))
         ax.set_title(f, fontsize=7.5, color=DOMAIN_COLOUR[f])
         ax.set_xlabel("Review budget")
         ax.set_xlim(0.05, 0.5)
-        ax.set_ylim(-0.15, 1.08)
+        ax.set_ylim(-0.15, 1.24)
+        ax.set_yticks([0.0, 0.2, 0.4, 0.6, 0.8, 1.0])
         despine(ax)
     axes[0].set_ylabel("Screening lift")
-    axes[0].text(0.03, 0.20, "NAURC", transform=axes[0].transAxes, fontsize=6.4,
-                 color="#15181c")
-    axes[-1].text(0.97, 0.955, "perfect ordering", transform=axes[-1].transAxes,
+    for ax in axes:
+        ax.text(0.04, 1.13, "NAURC", transform=ax.get_yaxis_transform(),
+                fontsize=6.0, color="#6b7278", va="center")
+    axes[-1].text(0.97, 0.97, "perfect ordering", transform=axes[-1].get_yaxis_transform(),
                   fontsize=6.2, color="#6b7278", ha="right", va="top")
-    axes[0].legend(fontsize=6.2, loc="upper left")
+    axes[0].legend(fontsize=6.2, loc="lower left", bbox_to_anchor=(0.0, 0.50))
     save(fig, "fig_review_budget", FIG)
 
 
@@ -116,7 +119,7 @@ def figure_per_class():
     mesh = ax.pcolormesh(np.arange(len(own.columns) + 1),
                          np.arange(len(order) + 1),
                          np.ma.masked_invalid(own.to_numpy()),
-                         cmap="viridis", vmin=0.5, vmax=1.0, shading="flat")
+                         cmap="viridis", vmin=0.2, vmax=1.0, shading="flat")
     for i in range(len(order)):
         for j in range(len(own.columns)):
             a, b = own.to_numpy()[i, j], other.to_numpy()[i, j]
@@ -126,7 +129,7 @@ def figure_per_class():
                 continue
             ax.text(j + 0.5, i + 0.36, f"{a:.2f}", ha="center", va="center",
                     fontsize=7.6, color="white" if a < 0.82 else "#15181c")
-            ax.text(j + 0.5, i + 0.68, f"({b:.2f})", ha="center", va="center",
+            ax.text(j + 0.5, i + 0.68, f"({b:.2f})".replace("-", "−"), ha="center", va="center",
                     fontsize=6.6, color="#dfe4e8" if a < 0.82 else "#3a4047")
     ax.set_xticks(np.arange(len(own.columns)) + 0.5)
     ax.set_xticklabels(own.columns, fontsize=7.8)

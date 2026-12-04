@@ -204,8 +204,9 @@ def figure_workflow():
 def figure_maps():
     units = {f: load_units(f) for f in FOLDS}
     span = max(max(np.ptp(u.x), np.ptp(u.y))
-               for u in units.values()) / 1000 * 1.06
-    fig, axes = plt.subplots(1, 5, figsize=(COL_WIDE, COL_WIDE * 0.30))
+               for u in units.values()) / 1000 + 6.0
+    fig, axes = plt.subplots(1, 5, figsize=(COL_WIDE, COL_WIDE * 0.27))
+    fig.subplots_adjust(wspace=0.06)
     for ax, f in zip(axes, FOLDS):
         u = units[f]
         mx = 0.5 * (u.x.min() + u.x.max()) / 1000
@@ -225,8 +226,9 @@ def figure_maps():
                                   np.where(worst, "miss", "rest")))
         for kind in ("rest", "false", "miss", "hit"):
             m = kinds == kind
-            ax.plot(u.x[m] / 1000, u.y[m] / 1000, "s", ms=2.0,
-                    color=OUTCOME[kind], mew=0)
+            for cx, cy in zip(u.x[m] / 1000, u.y[m] / 1000):
+                ax.add_patch(plt.Rectangle((cx - 0.94, cy - 0.94), 1.88, 1.88,
+                                           facecolor=OUTCOME[kind], edgecolor="none"))
         ax.set_aspect("equal")
         ax.set_xticks([])
         ax.set_yticks([])
@@ -240,9 +242,9 @@ def figure_maps():
                           color=OUTCOME[k]) for k in
                ("hit", "false", "miss", "rest")]
     fig.legend(handles,
-               ["flagged and truly worst", "flagged, not worst",
-                "worst, not flagged", "neither"], fontsize=6.2,
-               loc="lower center", bbox_to_anchor=(0.5, -0.10), ncol=4,
+               ["flagged, in worst fifth", "flagged, not in worst fifth",
+                "in worst fifth, not flagged", "neither"], fontsize=6.2,
+               loc="lower center", bbox_to_anchor=(0.5, -0.04), ncol=4,
                handletextpad=0.35, columnspacing=1.4, frameon=False)
     save(fig, "fig_quality_maps", FIG)
 

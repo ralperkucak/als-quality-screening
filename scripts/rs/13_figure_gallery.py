@@ -15,6 +15,7 @@ from pathlib import Path
 
 import matplotlib.pyplot as plt
 import numpy as np
+from scipy import ndimage
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "src"))
@@ -30,11 +31,11 @@ FIG = Path(os.environ.get("RS_FIGDIR", ROOT / "manuscript_rs" / "figures"))
 CLOUDS = BASE / "pointclouds"
 REGION = "D4"
 BUDGET = 0.20
-CELL = 0.40
+CELL = 0.50
 ORDER = ("recovered", "selected only", "missed", "clean")
-TITLE = {"recovered": "flagged, truly worst",
-         "selected only": "flagged, not worst",
-         "missed": "worst, not flagged",
+TITLE = {"recovered": "flagged, in worst fifth",
+         "selected only": "flagged, not in worst fifth",
+         "missed": "in worst fifth, not flagged",
          "clean": "neither"}
 
 
@@ -66,11 +67,17 @@ def paint(ax, cloud, mode):
 
     height = np.full(w * h, np.nan)
     height[flat] = z[top]
+    empty = np.isnan(height).reshape(h, w)
+    nearest = tuple(ndimage.distance_transform_edt(
+        empty, return_distances=False, return_indices=True)) if empty.any() else None
+    fill = (lambda a: a.reshape(h, w)[nearest].reshape(-1)) if nearest else (lambda a: a)
+    height = fill(height)
     shade = hillshade(height.reshape(h, w))
 
     if mode == "reference":
         label = np.full(w * h, -1, dtype=np.int64)
         label[flat] = reference[top]
+        label = fill(label)
         image = np.zeros((h * w, 3))
         for c, name in enumerate(CLASS_NAMES):
             image[label == c] = plt.matplotlib.colors.to_rgb(CLASS_COLOUR[name])
@@ -79,6 +86,7 @@ def paint(ax, cloud, mode):
     else:
         wrong = np.full(w * h, np.nan)
         wrong[flat] = (reference[top] != prediction[top]).astype(float)
+        wrong = fill(wrong)
         base = np.repeat(shade[..., None], 3, axis=2) * 0.34 + 0.63
         mask = np.nan_to_num(wrong.reshape(h, w)) > 0.5
         image = base.copy()
@@ -140,7 +148,8 @@ def main() -> int:
 
     present = [k for k in ORDER if k in chosen]
     fig, axes = plt.subplots(2, len(present),
-                             figsize=(COL_WIDE, COL_WIDE * 0.56))
+                             figsize=(COL_WIDE, COL_WIDE * 0.53),
+                             gridspec_kw={"hspace": 0.16, "bottom": 0.07})
     axes = np.atleast_2d(axes)
     for column, kind in enumerate(present):
         uid, path = chosen[kind]
@@ -148,7 +157,7 @@ def main() -> int:
         paint(axes[0, column], cloud, "reference")
         paint(axes[1, column], cloud, "disagreement")
         axes[0, column].set_title(
-            f"{TITLE[kind]}\nunit mIoU {quality[uid]:.2f}", fontsize=6.8)
+            f"{TITLE[kind]}\ntile mIoU {quality[uid]:.2f}", fontsize=6.8)
     axes[0, 0].set_ylabel("Reference", fontsize=7.2)
     axes[1, 0].set_ylabel("Disagreement", fontsize=7.2)
     for row, letter in zip(axes[:, 0], "ab"):
@@ -164,7 +173,7 @@ def main() -> int:
                               color="#c2185b"))
     fig.legend(handles, [CLASS_LABEL[c] for c in shown] + ["Disagreement"],
                fontsize=6.2, ncol=len(shown) + 1, loc="lower center",
-               bbox_to_anchor=(0.5, -0.02), handletextpad=0.35,
+               bbox_to_anchor=(0.5, -0.03), handletextpad=0.35,
                columnspacing=1.2, frameon=False)
     save(fig, "fig_gallery", FIG)
     print("gallery written for", REGION, list(chosen))

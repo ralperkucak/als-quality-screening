@@ -69,7 +69,7 @@ def main() -> int:
         else:
             ax.plot(b, a, "X", ms=7.0, mfc="#f2f2f2", mec="#15181c", mew=0.7,
                     zorder=6)
-        ax.annotate(f"{value:.2f}", xy=(b, a), xytext=(7, 5),
+        ax.annotate(f"{value:.2f}".replace("-", "\u2212"), xy=(b, a), xytext=(7, 5),
                     textcoords="offset points", fontsize=7.6, color="white",
                     fontweight="bold",
                     path_effects=[withStroke(linewidth=1.8,
@@ -87,7 +87,8 @@ def main() -> int:
     ax.set_ylim(-1.0, 2.0)
     ax.set_xlabel(r"Criterion class weighting $\beta$")
     ax.set_ylabel(r"Score class weighting $\alpha$")
-    ax.legend(loc="upper left", fontsize=6.6, labelcolor="white")
+    ax.legend(loc="upper left", fontsize=6.6, frameon=True, facecolor="white",
+              framealpha=0.88, edgecolor="none")
     bar = fig.colorbar(mesh, ax=ax, pad=0.02, fraction=0.042, aspect=22)
     bar.set_label("Screening lift at a 20% budget", fontsize=6.8)
     bar.ax.tick_params(labelsize=6.5)
@@ -134,7 +135,7 @@ def main() -> int:
         ax.errorbar(g["lift"], y,
                     xerr=[g["lift"] - g["lo"], g["hi"] - g["lift"]],
                     fmt="o", ms=3.2, lw=0.9, capsize=1.6,
-                    color=colour[criterion], label=criterion)
+                    color=colour[criterion], label=criterion.replace(" ", "-") + " criterion")
     ax.axvline(0.0, color="#8a8f94", lw=0.7)
     ax.set_yticks(np.arange(len(order)))
     ax.set_yticklabels([label[o] for o in order], fontsize=7.4)

@@ -29,6 +29,7 @@ $PY scripts/rs/54_extra_baselines.py
 $PY scripts/rs/55_target_calibration.py
 $PY scripts/rs/56_support_sensitivity.py
 $PY scripts/rs/67_criterion_support.py
+$PY scripts/rs/70_outcome_profiles.py
 
 echo "== point thinning, patch subsets, supervised learning curves, operational checks =="
 $PY scripts/rs/60_support_perturbation.py

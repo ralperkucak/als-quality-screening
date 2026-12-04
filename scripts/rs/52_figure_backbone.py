@@ -53,8 +53,8 @@ def main() -> int:
                 label=label, zorder=3)
     ax.set_xlim(-0.5, 1.5)
     ax.set_ylim(-1.0, 2.0)
-    ax.set_xlabel(r"criterion exponent $\beta$")
-    ax.set_ylabel(r"best score exponent $\alpha^{\ast}$")
+    ax.set_xlabel(r"Criterion exponent $\beta$")
+    ax.set_ylabel(r"Best score exponent $\alpha^{\ast}$")
     ax.axvspan(-0.5, 0.0, color="#f2f4f6", lw=0, zorder=0)
     ax.axvspan(1.0, 1.5, color="#f2f4f6", lw=0, zorder=0)
     ax.legend(loc="upper left", frameon=False, handlelength=1.4,
@@ -79,15 +79,19 @@ def main() -> int:
             bx.scatter([x], [hi], s=30, color=colour, zorder=4)
             bx.scatter([x], [lo], s=30, facecolor="white", edgecolor=colour,
                        linewidth=1.0, zorder=4)
-            bx.annotate(f"{hi:.2f}", (x, hi), textcoords="offset points",
-                        xytext=(0, 6), ha="center", fontsize=8, color=colour)
-            bx.annotate(f"{lo:.2f}", (x, lo), textcoords="offset points",
-                        xytext=(0, -12), ha="center", fontsize=8, color=colour)
+            side = -1 if key == "randlanet" else 1
+            bx.annotate(f"{hi:.2f}".replace("-", "\u2212"), (x, hi),
+                        textcoords="offset points", xytext=(0, 6), ha="center",
+                        fontsize=8, color=colour)
+            bx.annotate(f"{lo:.2f}".replace("-", "\u2212"), (x, lo),
+                        textcoords="offset points", xytext=(5 * side, -12),
+                        ha="right" if side < 0 else "left", fontsize=8,
+                        color=colour)
     bx.axhline(0.0, color="#9aa3ad", lw=0.8, zorder=1)
     bx.set_xticks(range(len(criteria)))
     bx.set_xticklabels([c[1] for c in criteria])
     bx.set_xlim(-0.55, len(criteria) - 0.45)
-    bx.set_ylabel("screening lift")
+    bx.set_ylabel("Screening lift")
     bx.set_ylim(-0.14, 0.80)
     despine(bx)
     panel(bx, "b")
