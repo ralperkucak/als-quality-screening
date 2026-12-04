@@ -108,7 +108,7 @@ bash scripts/rs/run_analysis.sh
 
 Results are written to `outputs/rs/*.csv`, `*.json` and `*.parquet`.
 
-**5. Figures and tables.** `scripts/rs/10-13`, `15`, `20-21`, `52` and `64`
+**5. Figures and tables.** `scripts/rs/10-13`, `15`, `20-21`, `52`, `64` and `69`
 write the figures and LaTeX tables of the paper from the outputs above, and
 `scripts/rs/run_all.sh` runs the analysis followed by these scripts. Output goes
 to `manuscript_rs/figures` and `manuscript_rs/tables`.
